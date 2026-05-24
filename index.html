@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stalcraft X — Перекуп Helper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg-primary: #0a0b0f;
+  --bg-secondary: #12141c;
+  --bg-card: #1a1d2a;
+  --bg-card-hover: #22263a;
+  --border: #2a2e42;
+  --text-primary: #e8eaf0;
+  --text-secondary: #8b8fa7;
+  --text-muted: #54586e;
+  --accent: #6c5ce7;
+  --accent-glow: rgba(108, 92, 231, 0.3);
+  --accent2: #00d4aa;
+  --accent2-glow: rgba(0, 212, 170, 0.3);
+  --profit: #00d4aa;
+  --loss: #ff6b6b;
+  --rarity-common: #8b8fa7;
+  --rarity-uncommon: #00d4aa;
+  --rarity-rare: #4dabf7;
+  --rarity-epic: #cc5de8;
+  --rarity-legendary: #ffd43b;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(108,92,231,0.06) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 50%, rgba(0,212,170,0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Header */
+.header {
+  position: relative;
+  z-index: 10;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10,11,15,0.8);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.logo {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 18px;
+  color: #fff;
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px var(--accent-glow); }
+  50% { box-shadow: 0 0 40px var(--accent2-glow); }
+}
+.header h1 {
+  font-size: 20px; font-weight: 700;
+  background: linear-gradient(135deg, var(--text-primary), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header-sub {
+  font-size: 12px; color: var(--text-secondary);
+  -webkit-text-fill-color: var(--text-secondary);
+}
+.header-right {
+  display: flex; align-items: center; gap: 12px;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-secondary);
+  padding: 4px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.tab-btn {
+  padding: 8px 20px;
+  border: none; background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit; font-size: 13px; font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+.tab-btn.active {
+  color: #fff;
+  background: var(--accent);
+  box-shadow: 0 2px 12px var(--accent-glow);
+}
+
+/* Main */
+.main {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+.section { display: none; animation: fadeSlideIn 0.4s ease; }
+.section.active { display: block; }
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Items Grid */
+.items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.item-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.item-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  border-radius: 4px 0 0 4px;
+  transition: all 0.3s ease;
+}
+.item-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.item-card:hover::before { width: 6px; }
+.item-card.rarity-common::before { background: var(--rarity-common); }
+.item-card.rarity-uncommon::before { background: var(--rarity-uncommon); }
+.item-card.rarity-rare::before { background: var(--rarity-rare); }
+.item-card.rarity-epic::before { background: var(--rarity-epic); }
+.item-card.rarity-legendary::before { background: var(--rarity-legendary); }
+
+.card-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 12px;
+}
+.card-name {
+  font-size: 16px; font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+.rarity-badge {
+  font-size: 10px; font-weight: 600;
+  padding: 2px 8px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.rarity-badge.common { background: rgba(139,143,167,0.15); color: var(--rarity-common); }
+.rarity-badge.uncommon { background: rgba(0,212,170,0.15); color: var(--rarity-uncommon); }
+.rarity-badge.rare { background: rgba(77,171,247,0.15); color: var(--rarity-rare); }
+.rarity-badge.epic { background: rgba(204,93,232,0.15); color: var(--rarity-epic); }
+.rarity-badge.legendary { background: rgba(255,212,59,0.15); color: var(--rarity-legendary); }
+
+.profit-badge {
+  font-size: 12px; font-weight: 700;
+  padding: 4px 12px; border-radius: 20px;
+}
+.profit-badge.high { background: rgba(0,212,170,0.15); color: var(--profit); }
+.profit-badge.medium { background: rgba(77,171,247,0.15); color: var(--rarity-rare); }
+.profit-badge.low { background: rgba(255,107,107,0.15); color: var(--loss); }
+
+.card-prices {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  text-align: center;
+}
+.price-item {
+  padding: 8px 4px;
+  border-radius: var(--radius-sm);
+  background: rgba(0,0,0,0.2);
+}
+.price-label {
+  font-size: 10px; text-transform: uppercase;
+  color: var(--text-muted); letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.price-value {
+  font-size: 14px; font-weight: 700;
+}
+.price-value.buy { color: var(--loss); }
+.price-value.sell { color: var(--profit); }
+.price-value.profit-val { color: var(--accent2); }
+
+/* Quick Calc */
+.calc-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-top: 16px;
+}
+.calc-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.calc-panel h3 {
+  font-size: 15px; font-weight: 600;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.calc-panel h3 span { color: var(--accent2); }
+
+.calc-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.calc-input-group label {
+  font-size: 12px; font-weight: 500;
+  color: var(--text-secondary);
+}
+.calc-input {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: inherit; font-size: 14px;
+  transition: all 0.3s ease;
+  outline: none;
+}
+.calc-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+.calc-input::placeholder { color: var(--text-muted); }
+
+.add-btn {
+  padding: 10px 24px;
+  border: none; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent), #5a4bd1);
+  color: #fff; font-family: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.3s ease;
+  width: 100%;
+}
+.add-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+
+/* Items Table in Calc */
+.calc-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.calc-item-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.2fr 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: all 0.3s ease;
+  animation: fadeSlideIn 0.3s ease;
+}
+.calc-item-row:hover { border-color: var(--accent); }
+.calc-item-row .item-name { font-weight: 500; font-size: 14px; }
+.calc-item-row .item-price { color: var(--text-secondary); font-size: 13px; }
+.calc-item-row .qty-input {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: inherit; font-size: 14px; text-align: center;
+  outline: none;
+  transition: all 0.3s ease;
+}
+.calc-item-row .qty-input:focus {
+  border-color: var(--accent2);
+  box-shadow: 0 0 12px var(--accent2-glow);
+}
+.calc-item-row .item-total {
+  font-weight: 700; font-size: 15px;
+  color: var(--accent2);
+  text-align: right;
+}
+.calc-item-row .remove-btn {
+  background: none; border: none;
+  color: var(--text-muted); cursor: pointer;
+  font-size: 18px; line-height: 1;
+  padding: 4px; border-radius: 4px;
+  transition: all 0.3s ease;
+}
+.calc-item-row .remove-btn:hover { color: var(--loss); background: rgba(255,107,107,0.1); }
+
+.calc-empty {
+  text-align: center; padding: 32px 16px;
+  color: var(--text-muted); font-size: 14px;
+}
+.calc-empty svg { margin-bottom: 12px; opacity: 0.3; }
+
+.grand-total {
+  margin-top: 16px;
+  padding: 16px;
+  background: linear-gradient(135deg, rgba(108,92,231,0.1), rgba(0,212,170,0.1));
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.grand-total-label { font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+.grand-total-value { font-size: 22px; font-weight: 800; color: var(--accent2); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .header { padding: 14px 16px; }
+  .header h1 { font-size: 17px; }
+  .tabs { width: 100%; }
+  .tab-btn { flex: 1; text-align: center; padding: 8px 12px; font-size: 12px; }
+  .items-grid { grid-template-columns: 1fr; }
+  .calc-layout { grid-template-columns: 1fr; }
+  .card-prices { grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+  .calc-item-row { grid-template-columns: 1.5fr 0.8fr 1fr 1fr; gap: 4px; }
+  .calc-item-row .item-name { font-size: 13px; }
+  .header-left .logo { width: 32px; height: 32px; font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo">SX</div>
+    <div>
+      <h1>Stalcraft Helper</h1>
+      <div class="header-sub">Перекуп — анализ выгоды</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="items" role="tab">📦 Товары</button>
+      <button class="tab-btn" data-tab="calc" role="tab">🧮 Быстрый подсчёт</button>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- SECTION: ITEMS -->
+  <section class="section active" id="section-items">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <h2 style="font-size:18px;font-weight:600;">Выгодные товары</h2>
+      <span style="font-size:12px;color:var(--text-muted);">Цены указаны в рублях</span>
+    </div>
+    <div class="items-grid" id="itemsGrid"></div>
+  </section>
+
+  <!-- SECTION: CALC -->
+  <section class="section" id="section-calc">
+    <h2 style="font-size:18px;font-weight:600;margin-bottom:4px;">Быстрый подсчёт</h2>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">Добавьте товар, укажите цену за 1 шт. и количество — итог посчитается автоматически.</p>
+    <div class="calc-layout">
+      <!-- Add form -->
+      <div class="calc-panel">
+        <h3><span>✦</span> Добавить товар</h3>
+        <div class="calc-input-group">
+          <label>Название товара</label>
+          <input class="calc-input" id="calcName" placeholder="Например: Артефакт Камнецвет" autocomplete="off">
+        </div>
+        <div class="calc-input-group">
+          <label>Цена за 1 шт. (руб.)</label>
+          <input class="calc-input" id="calcPrice" type="number" min="0" placeholder="0" autocomplete="off">
+        </div>
+        <button class="add-btn" id="calcAddBtn">+ Добавить</button>
+      </div>
+
+      <!-- Items list -->
+      <div class="calc-panel">
+        <h3><span>✦</span> Список товаров</h3>
+        <div class="calc-items-list" id="calcList">
+          <div class="calc-empty" id="calcEmpty">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+            <p>Товаров пока нет</p>
+          </div>
+        </div>
+        <div class="grand-total" id="grandTotal">
+          <span class="grand-total-label">Общий итог</span>
+          <span class="grand-total-value" id="grandTotalValue">0 ₽</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer style="text-align:center;padding:32px 16px 24px;color:var(--text-muted);font-size:13px;position:relative;z-index:1;">
+  Разработано by Bastards Community
+</footer>
+
+<script>
+// ===== DATA =====
+const itemsData = [
+  { name: 'Артефакт «Каменный цветок»', rarity: 'legendary', buy: 1850000, sell: 3200000 },
+  { name: 'Артефакт «Гранит»', rarity: 'epic', buy: 420000, sell: 720000 },
+  { name: 'Артефакт «Берилл»', rarity: 'epic', buy: 380000, sell: 650000 },
+  { name: 'Артефакт «Пламя»', rarity: 'rare', buy: 95000, sell: 170000 },
+  { name: 'Артефакт «Роса»', rarity: 'rare', buy: 85000, sell: 148000 },
+  { name: 'Схема «Вектор»', rarity: 'legendary', buy: 2500000, sell: 4100000 },
+  { name: 'Схема «Абакан»', rarity: 'epic', buy: 580000, sell: 950000 },
+  { name: 'Схема «Винторез»', rarity: 'epic', buy: 620000, sell: 1050000 },
+  { name: 'Схема «SIG»', rarity: 'rare', buy: 140000, sell: 240000 },
+  { name: 'Деталь «Монолит»', rarity: 'epic', buy: 310000, sell: 540000 },
+  { name: 'Деталь «ССС»', rarity: 'rare', buy: 88000, sell: 155000 },
+  { name: 'Деталь «Фреон»', rarity: 'rare', buy: 72000, sell: 130000 },
+  { name: 'Экзоскелет «Булат»', rarity: 'legendary', buy: 3200000, sell: 5400000 },
+  { name: 'Экзоскелет «Заря»', rarity: 'epic', buy: 750000, sell: 1250000 },
+  { name: 'Броня «Скиф-М»', rarity: 'rare', buy: 165000, sell: 280000 },
+  { name: 'Шлем «Сфера»', rarity: 'uncommon', buy: 35000, sell: 65000 },
+  { name: 'Ботинки «Топот»', rarity: 'uncommon', buy: 28000, sell: 52000 },
+  { name: 'Перчатки «Хватка»', rarity: 'uncommon', buy: 25000, sell: 48000 },
+  { name: 'Аккумулятор «Эра»', rarity: 'common', buy: 8000, sell: 16000 },
+  { name: 'Фильтр «Гелена»', rarity: 'common', buy: 6000, sell: 12000 },
+  { name: 'Модуль «Калибр»', rarity: 'common', buy: 4500, sell: 9500 },
+  { name: 'Артефакт «Солнце»', rarity: 'legendary', buy: 2100000, sell: 3700000 },
+  { name: 'Кристалл «Лёд»', rarity: 'epic', buy: 460000, sell: 780000 },
+  { name: 'Реактив «Вихрь»', rarity: 'rare', buy: 110000, sell: 195000 },
+];
+
+const rarityMap = {
+  common: 'Обычный',
+  uncommon: 'Необычный',
+  rare: 'Редкий',
+  epic: 'Эпический',
+  legendary: 'Легендарный'
+};
+
+// ===== RENDER ITEMS =====
+const grid = document.getElementById('itemsGrid');
+
+function renderItems() {
+  grid.innerHTML = itemsData.map(item => {
+    const profit = item.sell - item.buy;
+    const margin = ((profit / item.buy) * 100).toFixed(0);
+    let profitClass = 'high';
+    if (margin < 30) profitClass = 'low';
+    else if (margin < 60) profitClass = 'medium';
+
+    const formatPrice = p => p.toLocaleString('ru-RU') + ' ₽';
+
+    return `
+      <div class="item-card rarity-${item.rarity}">
+        <div class="card-header">
+          <div class="card-name">
+            ${item.name}
+            <span class="rarity-badge ${item.rarity}">${rarityMap[item.rarity]}</span>
+          </div>
+          <span class="profit-badge ${profitClass}">+${margin}%</span>
+        </div>
+        <div class="card-prices">
+          <div class="price-item">
+            <div class="price-label">Скупка</div>
+            <div class="price-value buy">${formatPrice(item.buy)}</div>
+          </div>
+          <div class="price-item">
+            <div class="price-label">Продажа</div>
+            <div class="price-value sell">${formatPrice(item.sell)}</div>
+          </div>
+          <div class="price-item">
+            <div class="price-label">Прибыль</div>
+            <div class="price-value profit-val">${formatPrice(profit)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+renderItems();
+
+// ===== TABS =====
+const tabs = document.querySelectorAll('.tab-btn');
+const sections = {
+  items: document.getElementById('section-items'),
+  calc: document.getElementById('section-calc')
+};
+
+tabs.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabs.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    Object.values(sections).forEach(s => s.classList.remove('active'));
+    sections[btn.dataset.tab].classList.add('active');
+  });
+});
+
+// ===== CALC =====
+const calcName = document.getElementById('calcName');
+const calcPrice = document.getElementById('calcPrice');
+const calcAddBtn = document.getElementById('calcAddBtn');
+const calcList = document.getElementById('calcList');
+const calcEmpty = document.getElementById('calcEmpty');
+const grandTotalValue = document.getElementById('grandTotalValue');
+
+let calcItems = [];
+let rowIdCounter = 0;
+
+function formatNum(n) {
+  return Number(n).toLocaleString('ru-RU') + ' ₽';
+}
+
+function escHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+function recalcGrandTotal() {
+  let total = 0;
+  const rows = calcList.querySelectorAll('.calc-item-row');
+  rows.forEach(row => {
+    const totalEl = row.querySelector('.item-total');
+    total += parseInt(totalEl.dataset.raw) || 0;
+  });
+  grandTotalValue.textContent = formatNum(total);
+}
+
+function updateRowTotal(row) {
+  const input = row.querySelector('.qty-input');
+  const totalEl = row.querySelector('.item-total');
+  const price = parseInt(row.dataset.price);
+  const qty = parseInt(input.value) || 0;
+  const total = price * qty;
+  totalEl.dataset.raw = total;
+  totalEl.textContent = formatNum(total);
+  // update data
+  const id = parseInt(row.dataset.rowid);
+  const item = calcItems.find(i => i.rowId === id);
+  if (item) item.qty = qty;
+  recalcGrandTotal();
+}
+
+function addItemRow(item) {
+  calcEmpty.style.display = 'none';
+  const row = document.createElement('div');
+  row.className = 'calc-item-row';
+  row.dataset.price = item.price;
+  row.dataset.rowid = item.rowId;
+  const total = item.price * item.qty;
+  row.innerHTML = `
+    <span class="item-name">${escHtml(item.name)}</span>
+    <span class="item-price">${formatNum(item.price)} / шт.</span>
+    <input class="qty-input" type="number" min="0" value="${item.qty}">
+    <span style="display:flex;align-items:center;gap:6px;justify-content:flex-end;">
+      <span class="item-total" data-raw="${total}">${formatNum(total)}</span>
+      <button class="remove-btn" title="Удалить">&times;</button>
+    </span>
+  `;
+  calcList.appendChild(row);
+
+  row.querySelector('.qty-input').addEventListener('input', function() {
+    updateRowTotal(row);
+  });
+
+  row.querySelector('.remove-btn').addEventListener('click', function() {
+    const id = parseInt(row.dataset.rowid);
+    calcItems = calcItems.filter(i => i.rowId !== id);
+    row.remove();
+    if (calcItems.length === 0) {
+      calcEmpty.style.display = 'block';
+    }
+    recalcGrandTotal();
+  });
+
+  recalcGrandTotal();
+}
+
+calcAddBtn.addEventListener('click', () => {
+  const name = calcName.value.trim();
+  const price = parseFloat(calcPrice.value);
+  if (!name || isNaN(price) || price <= 0) {
+    calcName.style.borderColor = 'var(--loss)';
+    calcPrice.style.borderColor = 'var(--loss)';
+    setTimeout(() => {
+      calcName.style.borderColor = '';
+      calcPrice.style.borderColor = '';
+    }, 800);
+    return;
+  }
+  const item = { name, price, qty: 1, rowId: ++rowIdCounter };
+  calcItems.push(item);
+  calcName.value = '';
+  calcPrice.value = '';
+  calcName.focus();
+  addItemRow(item);
+});
+
+calcPrice.addEventListener('keydown', e => {
+  if (e.key === 'Enter') calcAddBtn.click();
+});
+calcName.addEventListener('keydown', e => {
+  if (e.key === 'Enter') calcPrice.focus();
+});
+</script>
+</body>
+</html>
