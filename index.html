@@ -226,6 +226,23 @@ body::before {
 .price-value.buy { color: var(--loss); }
 .price-value.sell { color: var(--profit); }
 .price-value.profit-val { color: var(--accent2); }
+.price-input {
+  width: 100%; padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: rgba(0,0,0,0.3);
+  color: inherit; font-family: inherit; font-size: 13px; font-weight: 700;
+  text-align: center; outline: none;
+  transition: all 0.3s ease;
+}
+.price-input.buy { color: var(--loss); }
+.price-input.sell { color: var(--profit); }
+.price-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+  background: rgba(108,92,231,0.1);
+}
+.price-input:hover { border-color: var(--border); }
 
 /* Quick Calc */
 .calc-layout {
@@ -294,10 +311,6 @@ body::before {
   gap: 8px;
 }
 .calc-item-row {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1.2fr 1fr;
-  gap: 8px;
-  align-items: center;
   padding: 12px 14px;
   background: var(--bg-secondary);
   border: 1px solid var(--border);
@@ -306,16 +319,31 @@ body::before {
   animation: fadeSlideIn 0.3s ease;
 }
 .calc-item-row:hover { border-color: var(--accent); }
-.calc-item-row .item-name { font-weight: 500; font-size: 14px; }
+.calc-item-row .row-top {
+  display: grid;
+  grid-template-columns: 1.5fr 0.8fr 0.8fr 0.8fr 40px;
+  gap: 8px;
+  align-items: center;
+}
+.calc-item-row .row-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.calc-item-row .item-name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.calc-item-row .item-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 2px; }
 .calc-item-row .item-price { color: var(--text-secondary); font-size: 13px; }
 .calc-item-row .qty-input {
   width: 100%;
-  padding: 6px 10px;
+  padding: 6px 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--bg-primary);
   color: var(--text-primary);
-  font-family: inherit; font-size: 14px; text-align: center;
+  font-family: inherit; font-size: 13px; text-align: center;
   outline: none;
   transition: all 0.3s ease;
 }
@@ -323,19 +351,45 @@ body::before {
   border-color: var(--accent2);
   box-shadow: 0 0 12px var(--accent2-glow);
 }
-.calc-item-row .item-total {
-  font-weight: 700; font-size: 15px;
-  color: var(--accent2);
-  text-align: right;
+.calc-item-row .sell-input,
+.calc-item-row .buy-input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: inherit; font-size: 13px; text-align: center;
+  outline: none;
+  transition: all 0.3s ease;
 }
+.calc-item-row .sell-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+.calc-item-row .buy-input:focus {
+  border-color: var(--loss);
+  box-shadow: 0 0 12px rgba(255,107,107,0.3);
+}
+.calc-item-row .item-total { font-weight: 700; font-size: 13px; color: var(--accent2); }
+.calc-item-row .item-after { font-weight: 700; font-size: 13px; color: var(--rarity-rare); }
+.calc-item-row .item-profit { font-weight: 700; font-size: 13px; color: var(--profit); }
+#clearQtyBtn:hover { border-color: var(--accent2) !important; color: var(--accent2) !important; }
+
 .calc-item-row .remove-btn {
   background: none; border: none;
   color: var(--text-muted); cursor: pointer;
   font-size: 18px; line-height: 1;
   padding: 4px; border-radius: 4px;
   transition: all 0.3s ease;
+  justify-self: end;
 }
 .calc-item-row .remove-btn:hover { color: var(--loss); background: rgba(255,107,107,0.1); }
+
+@media (max-width: 768px) {
+  .calc-item-row .row-top { grid-template-columns: 1fr 0.7fr 0.7fr 0.7fr 36px; gap: 4px; }
+  .calc-item-row .row-bottom { font-size: 12px; }
+}
 
 .calc-empty {
   text-align: center; padding: 32px 16px;
@@ -353,8 +407,10 @@ body::before {
   justify-content: space-between;
   align-items: center;
 }
-.grand-total-label { font-size: 14px; font-weight: 500; color: var(--text-secondary); }
-.grand-total-value { font-size: 22px; font-weight: 800; color: var(--accent2); }
+.grand-total-label { font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+.grand-total-value { font-size: 18px; font-weight: 800; color: var(--accent2); }
+.grand-total-value.grand-sell { color: var(--rarity-rare); }
+.grand-total-value.grand-profit { color: var(--profit); }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; }
@@ -411,7 +467,7 @@ body::before {
   <!-- SECTION: CALC -->
   <section class="section" id="section-calc">
     <h2 style="font-size:18px;font-weight:600;margin-bottom:4px;">Быстрый подсчёт</h2>
-    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">Добавьте товар, укажите цену за 1 шт. и количество — итог посчитается автоматически.</p>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">Добавьте товар, укажите цены покупки и продажи за 1 шт., а затем количество — итоги посчитаются автоматически.</p>
     <div class="calc-layout">
       <!-- Add form -->
       <div class="calc-panel">
@@ -421,15 +477,22 @@ body::before {
           <input class="calc-input" id="calcName" placeholder="Например: Артефакт Камнецвет" autocomplete="off">
         </div>
         <div class="calc-input-group">
-          <label>Цена за 1 шт. (руб.)</label>
+          <label>Цена покупки за 1 шт. (руб.)</label>
           <input class="calc-input" id="calcPrice" type="number" min="0" placeholder="0" autocomplete="off">
+        </div>
+        <div class="calc-input-group">
+          <label>Цена продажи за 1 шт. (руб.)</label>
+          <input class="calc-input" id="calcSellPrice" type="number" min="0" placeholder="0" autocomplete="off">
         </div>
         <button class="add-btn" id="calcAddBtn">+ Добавить</button>
       </div>
 
       <!-- Items list -->
       <div class="calc-panel">
-        <h3><span>✦</span> Список товаров</h3>
+        <h3 style="display:flex;align-items:center;justify-content:space-between;">
+          <span><span>✦</span> Список товаров</span>
+          <button id="clearQtyBtn" style="background:none;border:1px solid var(--border);color:var(--text-muted);padding:4px 12px;border-radius:6px;font-family:inherit;font-size:12px;cursor:pointer;transition:all 0.2s;" title="Очистить количество у всех товаров">Очистить кол-во</button>
+        </h3>
         <div class="calc-items-list" id="calcList">
           <div class="calc-empty" id="calcEmpty">
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
@@ -437,8 +500,18 @@ body::before {
           </div>
         </div>
         <div class="grand-total" id="grandTotal">
-          <span class="grand-total-label">Общий итог</span>
-          <span class="grand-total-value" id="grandTotalValue">0 ₽</span>
+          <div style="text-align:center;flex:1;">
+            <div class="grand-total-label">Закупка</div>
+            <div class="grand-total-value" id="grandBuyTotal">0 ₽</div>
+          </div>
+          <div style="text-align:center;flex:1;">
+            <div class="grand-total-label">Продажа (после 5%)</div>
+            <div class="grand-total-value grand-sell" id="grandSellTotal">0 ₽</div>
+          </div>
+          <div style="text-align:center;flex:1;">
+            <div class="grand-total-label">Прибыль</div>
+            <div class="grand-total-value grand-profit" id="grandProfitTotal">0 ₽</div>
+          </div>
         </div>
       </div>
     </div>
@@ -451,8 +524,19 @@ body::before {
 </footer>
 
 <script>
+// ===== STORAGE =====
+function save(key, data) {
+  try { localStorage.setItem('stalhelp_' + key, JSON.stringify(data)); } catch(e) {}
+}
+function load(key, fallback) {
+  try {
+    const v = localStorage.getItem('stalhelp_' + key);
+    return v ? JSON.parse(v) : fallback;
+  } catch(e) { return fallback; }
+}
+
 // ===== DATA =====
-const itemsData = [
+const defaultItems = [
   { name: 'Артефакт «Каменный цветок»', rarity: 'legendary', buy: 1850000, sell: 3200000 },
   { name: 'Артефакт «Гранит»', rarity: 'epic', buy: 420000, sell: 720000 },
   { name: 'Артефакт «Берилл»', rarity: 'epic', buy: 380000, sell: 650000 },
@@ -479,6 +563,8 @@ const itemsData = [
   { name: 'Реактив «Вихрь»', rarity: 'rare', buy: 110000, sell: 195000 },
 ];
 
+let itemsData = load('items', defaultItems);
+
 const rarityMap = {
   common: 'Обычный',
   uncommon: 'Необычный',
@@ -491,17 +577,15 @@ const rarityMap = {
 const grid = document.getElementById('itemsGrid');
 
 function renderItems() {
-  grid.innerHTML = itemsData.map(item => {
+  grid.innerHTML = itemsData.map((item, idx) => {
     const profit = item.sell - item.buy;
-    const margin = ((profit / item.buy) * 100).toFixed(0);
+    const margin = profit > 0 && item.buy > 0 ? ((profit / item.buy) * 100).toFixed(0) : 0;
     let profitClass = 'high';
     if (margin < 30) profitClass = 'low';
     else if (margin < 60) profitClass = 'medium';
 
-    const formatPrice = p => p.toLocaleString('ru-RU') + ' ₽';
-
     return `
-      <div class="item-card rarity-${item.rarity}">
+      <div class="item-card rarity-${item.rarity}" data-idx="${idx}">
         <div class="card-header">
           <div class="card-name">
             ${item.name}
@@ -512,21 +596,47 @@ function renderItems() {
         <div class="card-prices">
           <div class="price-item">
             <div class="price-label">Скупка</div>
-            <div class="price-value buy">${formatPrice(item.buy)}</div>
+            <input class="price-input buy" type="number" value="${item.buy}" data-idx="${idx}" data-field="buy">
           </div>
           <div class="price-item">
             <div class="price-label">Продажа</div>
-            <div class="price-value sell">${formatPrice(item.sell)}</div>
+            <input class="price-input sell" type="number" value="${item.sell}" data-idx="${idx}" data-field="sell">
           </div>
           <div class="price-item">
             <div class="price-label">Прибыль</div>
-            <div class="price-value profit-val">${formatPrice(profit)}</div>
+            <div class="price-value profit-val">${profit.toLocaleString('ru-RU')} ₽</div>
           </div>
         </div>
       </div>
     `;
   }).join('');
+
+  document.querySelectorAll('.price-input').forEach(inp => {
+    inp.addEventListener('input', function() {
+      const idx = parseInt(this.dataset.idx);
+      const field = this.dataset.field;
+      const val = parseInt(this.value) || 0;
+      itemsData[idx][field] = val;
+      save('items', itemsData);
+      updateItemCard(idx);
+    });
+  });
 }
+
+function updateItemCard(idx) {
+  const item = itemsData[idx];
+  const card = grid.querySelector(`.item-card[data-idx="${idx}"]`);
+  if (!card) return;
+  const profit = item.sell - item.buy;
+  const margin = profit > 0 && item.buy > 0 ? ((profit / item.buy) * 100).toFixed(0) : 0;
+  let profitClass = 'high';
+  if (margin < 30) profitClass = 'low';
+  else if (margin < 60) profitClass = 'medium';
+  card.querySelector('.profit-badge').textContent = '+' + margin + '%';
+  card.querySelector('.profit-badge').className = 'profit-badge ' + profitClass;
+  card.querySelector('.profit-val').textContent = profit.toLocaleString('ru-RU') + ' ₽';
+}
+
 renderItems();
 
 // ===== TABS =====
@@ -536,25 +646,36 @@ const sections = {
   calc: document.getElementById('section-calc')
 };
 
+function switchTab(tabId) {
+  tabs.forEach(b => b.classList.remove('active'));
+  Object.values(sections).forEach(s => s.classList.remove('active'));
+  const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+  if (btn) btn.classList.add('active');
+  if (sections[tabId]) sections[tabId].classList.add('active');
+  save('activeTab', tabId);
+}
+
 tabs.forEach(btn => {
-  btn.addEventListener('click', () => {
-    tabs.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    Object.values(sections).forEach(s => s.classList.remove('active'));
-    sections[btn.dataset.tab].classList.add('active');
-  });
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 });
+
+// restore active tab
+const savedTab = load('activeTab', 'items');
+switchTab(savedTab);
 
 // ===== CALC =====
 const calcName = document.getElementById('calcName');
 const calcPrice = document.getElementById('calcPrice');
+const calcSellPrice = document.getElementById('calcSellPrice');
 const calcAddBtn = document.getElementById('calcAddBtn');
 const calcList = document.getElementById('calcList');
 const calcEmpty = document.getElementById('calcEmpty');
-const grandTotalValue = document.getElementById('grandTotalValue');
+const grandBuyTotal = document.getElementById('grandBuyTotal');
+const grandSellTotal = document.getElementById('grandSellTotal');
+const grandProfitTotal = document.getElementById('grandProfitTotal');
 
-let calcItems = [];
-let rowIdCounter = 0;
+let calcItems = load('calc', []);
+let rowIdCounter = calcItems.reduce((max, i) => Math.max(max, i.rowId || 0), 0);
 
 function formatNum(n) {
   return Number(n).toLocaleString('ru-RU') + ' ₽';
@@ -566,52 +687,82 @@ function escHtml(s) {
   return div.innerHTML;
 }
 
-function recalcGrandTotal() {
-  let total = 0;
-  const rows = calcList.querySelectorAll('.calc-item-row');
-  rows.forEach(row => {
-    const totalEl = row.querySelector('.item-total');
-    total += parseInt(totalEl.dataset.raw) || 0;
-  });
-  grandTotalValue.textContent = formatNum(total);
+function calcRowValues(row) {
+  const buyPrice = parseInt(row.querySelector('.buy-input').value) || 0;
+  const qty = parseInt(row.querySelector('.qty-input').value) || 0;
+  const sellPrice = parseInt(row.querySelector('.sell-input').value) || 0;
+  const totalBuy = buyPrice * qty;
+  const afterComm = Math.floor(sellPrice * qty * 0.95);
+  const profit = afterComm - totalBuy;
+  return { totalBuy, afterComm, profit };
 }
 
-function updateRowTotal(row) {
-  const input = row.querySelector('.qty-input');
-  const totalEl = row.querySelector('.item-total');
-  const price = parseInt(row.dataset.price);
-  const qty = parseInt(input.value) || 0;
-  const total = price * qty;
-  totalEl.dataset.raw = total;
-  totalEl.textContent = formatNum(total);
-  // update data
-  const id = parseInt(row.dataset.rowid);
-  const item = calcItems.find(i => i.rowId === id);
-  if (item) item.qty = qty;
-  recalcGrandTotal();
+function updateRowDisplay(row) {
+  const v = calcRowValues(row);
+  row.querySelector('.item-total').textContent = formatNum(v.totalBuy);
+  row.querySelector('.item-after').textContent = formatNum(v.afterComm);
+  row.querySelector('.item-profit').textContent = formatNum(v.profit);
+}
+
+function recalcGrandTotal() {
+  let buyTotal = 0, sellTotal = 0, profitTotal = 0;
+  calcList.querySelectorAll('.calc-item-row').forEach(row => {
+    const v = calcRowValues(row);
+    buyTotal += v.totalBuy;
+    sellTotal += v.afterComm;
+    profitTotal += v.profit;
+  });
+  grandBuyTotal.textContent = formatNum(buyTotal);
+  grandSellTotal.textContent = formatNum(sellTotal);
+  grandProfitTotal.textContent = formatNum(profitTotal);
+}
+
+function saveCalc() {
+  save('calc', calcItems);
 }
 
 function addItemRow(item) {
   calcEmpty.style.display = 'none';
   const row = document.createElement('div');
   row.className = 'calc-item-row';
-  row.dataset.price = item.price;
+  row.dataset.buyprice = item.price;
   row.dataset.rowid = item.rowId;
-  const total = item.price * item.qty;
+  const sellPrice = item.sellPrice || Math.round(item.price * 1.5);
+  const totalBuy = item.price * item.qty;
+  const afterComm = Math.floor(sellPrice * item.qty * 0.95);
+  const profit = afterComm - totalBuy;
   row.innerHTML = `
-    <span class="item-name">${escHtml(item.name)}</span>
-    <span class="item-price">${formatNum(item.price)} / шт.</span>
-    <input class="qty-input" type="number" min="0" value="${item.qty}">
-    <span style="display:flex;align-items:center;gap:6px;justify-content:flex-end;">
-      <span class="item-total" data-raw="${total}">${formatNum(total)}</span>
+    <div class="row-top">
+      <span class="item-name" title="${escHtml(item.name)}">${escHtml(item.name)}</span>
+      <div><div class="item-label">Покупка</div><input class="buy-input" type="number" min="0" value="${item.price}"></div>
+      <div><div class="item-label">Продажа</div><input class="sell-input" type="number" min="0" value="${sellPrice}"></div>
+      <div><div class="item-label">Кол-во</div><input class="qty-input" type="number" min="0" value="${item.qty}"></div>
       <button class="remove-btn" title="Удалить">&times;</button>
-    </span>
+    </div>
+    <div class="row-bottom">
+      <div><div class="item-label">Закупка</div><span class="item-total">${formatNum(totalBuy)}</span></div>
+      <div><div class="item-label">После 5%</div><span class="item-after">${formatNum(afterComm)}</span></div>
+      <div><div class="item-label">Прибыль</div><span class="item-profit">${formatNum(profit)}</span></div>
+    </div>
   `;
   calcList.appendChild(row);
 
-  row.querySelector('.qty-input').addEventListener('input', function() {
-    updateRowTotal(row);
-  });
+  const onInput = () => {
+    const id = parseInt(row.dataset.rowid);
+    const item = calcItems.find(i => i.rowId === id);
+    if (item) {
+      item.price = parseInt(row.querySelector('.buy-input').value) || 0;
+      item.sellPrice = parseInt(row.querySelector('.sell-input').value) || 0;
+      item.qty = parseInt(row.querySelector('.qty-input').value) || 0;
+    }
+    updateRowDisplay(row);
+    saveCalc();
+    recalcGrandTotal();
+  };
+
+  row.querySelector('.buy-input').addEventListener('input', onInput);
+  row.querySelector('.sell-input').addEventListener('input', onInput);
+  row.querySelector('.qty-input').addEventListener('input', onInput);
 
   row.querySelector('.remove-btn').addEventListener('click', function() {
     const id = parseInt(row.dataset.rowid);
@@ -620,34 +771,54 @@ function addItemRow(item) {
     if (calcItems.length === 0) {
       calcEmpty.style.display = 'block';
     }
+    saveCalc();
     recalcGrandTotal();
   });
 
   recalcGrandTotal();
 }
 
+// restore calc items from localStorage
+if (calcItems.length > 0) {
+  calcItems.forEach(item => addItemRow(item));
+}
+
 calcAddBtn.addEventListener('click', () => {
   const name = calcName.value.trim();
   const price = parseFloat(calcPrice.value);
-  if (!name || isNaN(price) || price <= 0) {
-    calcName.style.borderColor = 'var(--loss)';
-    calcPrice.style.borderColor = 'var(--loss)';
-    setTimeout(() => {
-      calcName.style.borderColor = '';
-      calcPrice.style.borderColor = '';
-    }, 800);
+  const sellPrice = parseFloat(calcSellPrice.value);
+  if (!name || isNaN(price) || price <= 0 || isNaN(sellPrice) || sellPrice <= 0) {
+    [calcName, calcPrice, calcSellPrice].forEach(el => {
+      el.style.borderColor = 'var(--loss)';
+      setTimeout(() => el.style.borderColor = '', 800);
+    });
     return;
   }
-  const item = { name, price, qty: 1, rowId: ++rowIdCounter };
+  const item = { name, price, sellPrice, qty: 1, rowId: ++rowIdCounter };
   calcItems.push(item);
   calcName.value = '';
   calcPrice.value = '';
+  calcSellPrice.value = '';
   calcName.focus();
   addItemRow(item);
+  saveCalc();
 });
 
-calcPrice.addEventListener('keydown', e => {
+document.getElementById('clearQtyBtn').addEventListener('click', () => {
+  calcItems.forEach(item => item.qty = 0);
+  calcList.querySelectorAll('.calc-item-row').forEach(row => {
+    row.querySelector('.qty-input').value = 0;
+    updateRowDisplay(row);
+  });
+  saveCalc();
+  recalcGrandTotal();
+});
+
+calcSellPrice.addEventListener('keydown', e => {
   if (e.key === 'Enter') calcAddBtn.click();
+});
+calcPrice.addEventListener('keydown', e => {
+  if (e.key === 'Enter') calcSellPrice.focus();
 });
 calcName.addEventListener('keydown', e => {
   if (e.key === 'Enter') calcPrice.focus();
